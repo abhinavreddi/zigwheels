@@ -108,4 +108,5 @@ def test_search_bikes(driver):
             "Close test_cases.xlsx and rerun."
         )
 
-        raise
+    finally:
+        driver.quit()

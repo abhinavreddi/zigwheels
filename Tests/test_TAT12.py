@@ -1,13 +1,11 @@
 
 from Pages.zigwheels import HomePage
-from Utils.driver_factory import create_driver
+# from Utils.driver_factory import create_driv
 from selenium.webdriver.common.by import By
 import time
 
 
-def test_electric_bikes():
-
-    driver = create_driver()
+def test_electric_bikes(driver):
 
     try:
 
@@ -83,11 +81,11 @@ def test_electric_bikes():
 
             if test_status:
                 print(
-                    "✅ ELECTRIC BIKE VERIFIED"
+                    "ELECTRIC BIKE VERIFIED"
                 )
             else:
                 print(
-                    "❌ NOT AN ELECTRIC BIKE"
+                    "NOT AN ELECTRIC BIKE"
                 )
 
             assert test_status

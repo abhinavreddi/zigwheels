@@ -2,12 +2,12 @@
 from Pages.zigwheels import HomePage
 import time
 
-from Utils.driver_factory import create_driver
+# from Utils.driver_factory import create_driver
 
 
-def test_best_mileage():
+def test_best_mileage(driver):
 
-    driver = create_driver()
+
 
     try:
 
@@ -53,9 +53,9 @@ def test_best_mileage():
         print("\n")
 
         if test_status:
-            print("✅ TEST CASE PASSED")
+            print("TEST CASE PASSED")
         else:
-            print("❌ TEST CASE FAILED")
+            print("TEST CASE FAILED")
 
         assert test_status
 

@@ -1,13 +1,13 @@
 
 from Pages.zigwheels import HomePage
-from Utils.driver_factory import create_driver
+# from Utils.driver_factory import create_driver
 from selenium.webdriver.common.by import By
 import time
 
 
-def test_upcoming_bikes():
+def test_upcoming_bikes(driver):
 
-    driver = create_driver()
+
 
     try:
         home = HomePage(driver)
@@ -71,9 +71,9 @@ def test_upcoming_bikes():
             )
 
             if test_status:
-                print("✅ PASSED")
+                print("PASSED")
             else:
-                print("❌ FAILED")
+                print("FAILED")
 
             driver.back()
 

@@ -1,6 +1,6 @@
 
 from Pages.zigwheels import HomePage
-from Utils.driver_factory import create_driver
+# from Utils.driver_factory import create_driver
 from selenium.webdriver.common.by import By
 import time
 
@@ -10,7 +10,7 @@ def validate_category(
         driver,
         category_name,
         click_tab,
-        get_bikes):
+        get_bikes,):
 
     print("\n")
     print("=" * 60)
@@ -68,18 +68,17 @@ def validate_category(
         test_status = card_words == page_words
 
         if test_status:
-            print("✅ PASSED")
+            print("PASSED")
         else:
-            print("❌ FAILED")
+            print("FAILED")
 
         driver.back()
 
         time.sleep(3)
 
 
-def test_body_type_bikes():
+def test_body_type_bikes(driver):
 
-    driver = create_driver()
 
     try:
 

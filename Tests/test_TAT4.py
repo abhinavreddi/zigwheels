@@ -1,5 +1,7 @@
-from Pages.Create_review import create_review
+from Pages.Create_review import CreateReview
 
-def test_write_review():
-    review = create_review()
+def test_write_review(driver):
+
+    review = CreateReview(driver)
+
     review.write_review()

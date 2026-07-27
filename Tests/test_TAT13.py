@@ -1,13 +1,13 @@
 
 from Pages.zigwheels import HomePage
-from Utils.driver_factory import create_driver
+# from Utils.driver_factory import create_driver
 from selenium.webdriver.common.by import By
 import time
 
 
-def test_popular_bikes():
+def test_popular_bikes(driver):
 
-    driver = create_driver()
+
 
     try:
 
@@ -86,9 +86,9 @@ def test_popular_bikes():
             print("Reviews :", review_count)
 
             if rating_value > 4 or review_count > 2000:
-                print("✅ PASSED")
+                print("PASSED")
             else:
-                print("❌ FAILED")
+                print("FAILED")
 
             driver.back()
 

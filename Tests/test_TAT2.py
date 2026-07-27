@@ -1,12 +1,11 @@
 from Pages.EMI_calculator import emi_cal
 from Utils.excel_reader import ExcelUtils
-from Utils.driver_setup import driver
 
 
 EXCEL_FILE = r"TestData/EMI_Data.xlsx"
 
 
-def test_emi_calculator():
+def test_emi_calculator(driver):
 
     page = emi_cal(driver)
 
@@ -17,6 +16,7 @@ def test_emi_calculator():
     for row_num, make, model, variant in test_data:
 
         try:
+
             print(
                 f"\nProcessing -> "
                 f"{make} | {model} | {variant}"
@@ -33,7 +33,6 @@ def test_emi_calculator():
             result = page.get_emi_details()
 
             excel.write_result(
-
                 row_num,
                 result["ex_showroom"],
                 result["loan_amount"],
@@ -50,12 +49,6 @@ def test_emi_calculator():
         except Exception as e:
 
             excel.write_result(
-
-
-
-
-
-                
                 row_num,
                 "FAILED",
                 "FAILED",
@@ -70,5 +63,3 @@ def test_emi_calculator():
             )
 
             print(str(e))
-
-    driver.quit()

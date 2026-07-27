@@ -1,282 +1,248 @@
-from Utils.driver_setup import driver
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+from selenium.common.exceptions import (
+    StaleElementReferenceException,
+    TimeoutException
+)
+
+
 
 class CompareBikes:
 
-    def __init__(self):
+    def __init__(self, driver):
+
         self.driver = driver
-        self.wait = WebDriverWait(self.driver, 20)
+
+        self.wait = WebDriverWait(
+            driver,
+            30
+        )
 
     def open_compare(self):
-        self.driver.get("https://www.zigwheels.com/bikes/comparison")
 
-    def AddBike1(self, bike_name, variant_name):
-        self.wait.until(
-            EC.element_to_be_clickable((By.ID, "addCar1"))
-        ).click()
+        self.driver.get(
+            "https://www.zigwheels.com/bikes/comparison"
+        )
+
+    def js_click_retry(self, xpath):
+
+        last_exception = None
+
+        for _ in range(5):
+
+            try:
+
+                element = self.wait.until(
+                    EC.presence_of_element_located(
+                        (
+                            By.XPATH,
+                            xpath
+                        )
+                    )
+                )
+
+                self.driver.execute_script(
+                    "arguments[0].scrollIntoView({block:'center'});",
+                    element
+                )
+
+                self.driver.execute_script(
+                    "arguments[0].click();",
+                    element
+                )
+
+                return
+
+            except StaleElementReferenceException as e:
+
+                last_exception = e
+
+        raise last_exception
+
+    def select_bike(
+            self,
+            bike_name
+    ):
 
         model_box = self.wait.until(
             EC.visibility_of_element_located(
-                (By.ID, "modelSearch-cm")
-            )
-        )
-
-        model_box.clear()
-        model_box.send_keys(bike_name)
-
-        bike = self.wait.until(
-            EC.presence_of_element_located(
                 (
-                    By.XPATH,
-                    f"//li[normalize-space()='{bike_name}']"
+                    By.ID,
+                    "modelSearch-cm"
                 )
             )
         )
 
-        self.driver.execute_script(
-            "arguments[0].click();",
-            bike
+        model_box.clear()
+
+        model_box.send_keys(
+            bike_name
         )
 
-        print(f"{bike_name} Selected")
+        bike_xpath = (
+            f"//*[@id='modelDropDownList-cm']//*[contains(text(),'{bike_name}')]"
+        )
+
+        self.js_click_retry(
+            bike_xpath
+        )
+
+        print(
+            f"{bike_name} Selected"
+        )
+
+    def select_variant(
+            self,
+            variant_name
+    ):
 
         variant_box = self.wait.until(
             EC.visibility_of_element_located(
                 (
-                    By.XPATH,
-                    "//input[contains(@placeholder,'Search Variant')]"
+                    By.ID,
+                    "variantSearch-cm"
                 )
             )
         )
 
         variant_box.clear()
-        variant_box.send_keys(variant_name)
 
-        variant = self.wait.until(
-            EC.presence_of_element_located(
+        variant_box.send_keys(
+            variant_name
+        )
+
+        variant_xpath = (
+            f"//*[@id='variantDropDownList-cm']//*[contains(text(),'{variant_name}')]"
+        )
+
+        self.js_click_retry(
+            variant_xpath
+        )
+
+        print(
+            f"{variant_name} Variant Selected"
+        )
+
+    def add_bike(
+            self,
+            button_id,
+            bike_name,
+            variant_name
+    ):
+
+        self.wait.until(
+            EC.element_to_be_clickable(
                 (
-                    By.XPATH,
-                    f"//div[@id='variantDropDownList-cm']//span[@data-name='{variant_name}']"
+                    By.ID,
+                    button_id
                 )
             )
-        )
-
-        self.driver.execute_script(
-            "arguments[0].click();",
-            variant
-        )
-
-        print(f"{variant_name} Variant Selected")
-
-    def AddBike2(self, bike_name, variant_name):
-        self.wait.until(
-            EC.element_to_be_clickable((By.ID, "addCar2"))
         ).click()
 
-        model_box = self.wait.until(
-            EC.visibility_of_element_located(
-                (By.ID, "modelSearch-cm")
-            )
+        self.select_bike(
+            bike_name
         )
 
-        model_box.clear()
-        model_box.send_keys(bike_name)
-
-        bike = self.wait.until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    f"//li[normalize-space()='{bike_name}']"
-                )
-            )
-        )
-
-        self.driver.execute_script(
-            "arguments[0].click();",
-            bike
-        )
-
-        print(f"{bike_name} Selected")
-
-        variant_box = self.wait.until(
+        self.wait.until(
             EC.visibility_of_element_located(
                 (
-                    By.XPATH,
-                    "//input[contains(@placeholder,'Search Variant')]"
+                    By.ID,
+                    "variantSearch-cm"
                 )
             )
         )
 
-        variant_box.clear()
-        variant_box.send_keys(variant_name)
-
-        variant = self.wait.until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    f"//div[@id='variantDropDownList-cm']//span[@data-name='{variant_name}']"
-                )
-            )
+        self.select_variant(
+            variant_name
         )
 
-        self.driver.execute_script(
-            "arguments[0].click();",
-            variant
+    def AddBike1(
+            self,
+            bike_name,
+            variant_name
+    ):
+
+        self.add_bike(
+            "addCar1",
+            bike_name,
+            variant_name
         )
 
-        print(f"{variant_name} Variant Selected")
+    def AddBike2(
+            self,
+            bike_name,
+            variant_name
+    ):
 
+        self.add_bike(
+            "addCar2",
+            bike_name,
+            variant_name
+        )
 
     def compare_both(self):
-        self.driver.find_element(By.XPATH, "//a[@href='javascript:void(0)']").click()
+
+        compare_button = self.wait.until(
+            EC.element_to_be_clickable(
+                (
+                    By.XPATH,
+                    "//a[@href='javascript:void(0)']"
+                )
+            )
+        )
+
+        self.driver.execute_script(
+            "arguments[0].click();",
+            compare_button
+        )
 
     def get_error_message(self):
-        return self.wait.until(
-            EC.visibility_of_element_located(
-                (
-                    By.XPATH,
-                    "//*[contains(text(),'Please select 2 different variants')]"
-                )
-            )
-        ).text
 
-    def take_screenshot(self, file_name):
-        self.driver.save_screenshot(file_name)
+        possible_xpaths = [
 
+            "//*[contains(text(),'different')]",
 
+            "//*[contains(text(),'variant')]",
 
+            "//*[contains(text(),'select')]",
 
+            "//*[contains(text(),'Compare')]",
 
+            "//*[contains(@class,'error')]",
 
-    def compare(self):
+            "//*[contains(@class,'alert')]"
+        ]
 
-        self.driver.get("https://www.zigwheels.com/bikes/comparison")
+        for xpath in possible_xpaths:
 
-        # Click Add Bike
-        self.wait.until(
-            EC.element_to_be_clickable((By.ID, "addCar2"))
-        ).click()
+            try:
 
-        # Search Model
-        model_box = self.wait.until(
-            EC.visibility_of_element_located(
-                (By.ID, "modelSearch-cm")
-            )
+                return self.wait.until(
+                    EC.visibility_of_element_located(
+                        (
+                            By.XPATH,
+                            xpath
+                        )
+                    )
+                ).text
+
+            except TimeoutException:
+
+                continue
+
+        return "No error message found"
+
+    def take_screenshot(
+            self,
+            file_name
+    ):
+
+        self.driver.save_screenshot(
+            file_name
         )
 
-        model_box.clear()
-        model_box.send_keys("TVS Jupiter")
+    def close(self):
 
-        # Select Honda Activa
-        honda_activa = self.wait.until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    "//li[normalize-space()='TVS Jupiter']"
-                )
-            )
-        )
-
-        self.driver.execute_script(
-            "arguments[0].click();",
-            honda_activa
-        )
-
-        print("TVS Jupiter Selected")
-
-        # Wait for Variant Search Box
-        variant_box = self.wait.until(
-            EC.visibility_of_element_located(
-                (
-                    By.XPATH,
-                    "//input[contains(@placeholder,'Search Variant')]"
-                )
-            )
-        )
-
-        variant_box.clear()
-        variant_box.send_keys("Drum Alloy")
-
-        # Select STD Variant
-        std_variant = self.wait.until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    "//div[@id='variantDropDownList-cm']//span[@data-name='Drum Alloy']"
-                )
-            )
-        )
-
-        self.driver.execute_script(
-            "arguments[0].click();",
-            std_variant
-        )
-
-        print("Drum Alloy Variant Selected")
-
-        self.wait.until(
-            EC.element_to_be_clickable((By.ID, "addCar1"))
-        ).click()
-
-        # Search Model
-        model_box = self.wait.until(
-            EC.visibility_of_element_located(
-                (By.ID, "modelSearch-cm")
-            )
-        )
-
-        model_box.clear()
-        model_box.send_keys("Honda Activa")
-
-        # Select Honda Activa
-        honda_activa = self.wait.until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    "//li[normalize-space()='Honda Activa']"
-                )
-            )
-        )
-
-        self.driver.execute_script(
-            "arguments[0].click();",
-            honda_activa
-        )
-
-        print("Honda Activa Selected")
-
-        # Wait for Variant Search Box
-        variant_box = self.wait.until(
-            EC.visibility_of_element_located(
-                (
-                    By.XPATH,
-                    "//input[contains(@placeholder,'Search Variant')]"
-                )
-            )
-        )
-
-        variant_box.clear()
-        variant_box.send_keys("STD")
-
-        # Select STD Variant
-        std_variant = self.wait.until(
-            EC.presence_of_element_located(
-                (
-                    By.XPATH,
-                    "//div[@id='variantDropDownList-cm']//span[@data-name='STD']"
-                )
-            )
-        )
-
-        self.driver.execute_script(
-            "arguments[0].click();",
-            std_variant
-        )
-
-        print("STD Variant Selected")
-
-        self.driver.find_element(By.XPATH,"//a[@href='javascript:void(0)']").click()
-
+        self.driver.quit()

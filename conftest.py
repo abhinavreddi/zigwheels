@@ -12,14 +12,11 @@ from webdriver_manager.chrome import ChromeDriverManager
 @pytest.fixture
 def driver():
 
-    driver = webdriver.Chrome(
-        service=Service(
-            ChromeDriverManager().install()
-        )
-    )
+    driver = webdriver.Chrome()
+
+    driver.get("https://www.zigwheels.com/")
 
     driver.maximize_window()
 
     yield driver
-
     driver.quit()
